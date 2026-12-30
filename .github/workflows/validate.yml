@@ -1,0 +1,33 @@
+name: Validate Chapter 2 starter
+on: [push, pull_request, workflow_dispatch]
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Start clean environment
+        run: docker compose up --build -d
+      - name: Verify fixture API and browser entry point
+        run: |
+          curl --retry 30 --retry-delay 2 --retry-all-errors --fail http://localhost:8080/api/tasks -o tasks.json
+          python -c "import json; t=json.load(open('tasks.json')); assert len(t)==3; assert [x['id'] for x in t if x['readyForReview']]==['T-101']"
+          curl --fail http://localhost:8080/ | grep -q 'Forge'
+      - name: Existing tests
+        run: |
+          docker compose exec -T api npm test
+          docker compose exec -T web npm test
+      - name: Verify intentional acceptance failure
+        run: |
+          set +e
+          docker compose exec -T web npm run test:acceptance -- --reporter=json > acceptance.json
+          result=$?
+          set -e
+          test "$result" -eq 1
+          python -c "import json; s=open('acceptance.json').read(); d=json.loads(s[s.index('{'):]); assert d['numFailedTests']==1 and d['numPassedTests']==1; a=[x for r in d['testResults'] for x in r['assertionResults']]; assert any(x['title']=='ready proposal displays label' and x['status']=='failed' for x in a); assert any(x['title']=='unready proposal hides label' and x['status']=='passed' for x in a)"
+      - name: Logs
+        if: always()
+        run: docker compose logs
+      - name: Cleanup
+        if: always()
+        run: docker compose down -v
