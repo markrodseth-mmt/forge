@@ -1,13 +1,34 @@
-# Forge
+# Forge — Chapter 2 development starter
 
-Companion software engineering project for *How to Become an Agentic Software Engineer*.
+Work in progress; not yet runtime validated. Forge is a software factory for users requesting changes to their applications. You are developing Forge itself.
 
-**Development status:** Work in progress. The Chapter 2 starter is not yet released or validated. Do not use this repository as a completed exercise yet.
+## Setup
+Install Git and Docker with Compose v2. Clone this repository and open a terminal in its root.
+```sh
+git clone https://github.com/markrodseth-mmt/forge.git
+cd forge
+docker compose version
+docker compose up --build -d
+docker compose ps
+```
+Open http://localhost:8080. The queue should show three synthetic tasks, including a finished task awaiting review. The Ready for review label is intentionally absent. No external agent or credentials are needed.
 
-Forge is a software factory that helps users request and review changes to their applications. Readers develop Forge itself, using a separate coding agent.
+## Checks
+From the repository root:
+```sh
+docker compose exec api npm test
+docker compose exec web npm test
+docker compose exec web npm run test:acceptance
+```
+The first two suites should pass. The acceptance suite intentionally fails its positive label case until the Chapter 2 change is implemented. Its negative case should pass. These expectations are not yet verified in a running container.
 
-## Planned Chapter 2 setup
+## Reset
+`docker compose down -v` deletes this project's local database volume and fixture changes. Use only for this disposable exercise. Then repeat startup. Inspect failures with `docker compose logs api web db`.
 
-The starter will use React and TypeScript, a Node.js API, PostgreSQL and Docker Compose. Internal managed runs will use deterministic fixtures, without requiring a second paid model or production credentials.
+## Structure
+- web: React/TypeScript queue
+- api: Node API, PostgreSQL access and readiness policy
+- db: synthetic fixtures
+- compose.yaml: local services
 
-Before the Chapter 2 release, this README will document supported prerequisites, the pinned starting revision, installation and startup commands, fixture loading, expected browser results, existing tests, separate acceptance checks for the missing Ready for review label, reset and troubleshooting. Commands and supported platforms will be published after clean-checkout validation.
+This initial slice is not the complete software factory. Managed runner, isolated target checkout, independent gate and approval workflow remain to be implemented. No live integrations are enabled.
