@@ -11,7 +11,7 @@ Install Git and Docker with Docker Compose v2. Open a terminal in the directory 
 ```sh
 git clone https://github.com/markrodseth-mmt/forge.git
 cd forge
-git switch --no-track -c chapter-02-exercise origin/chapter-02-v11.1
+git switch -c chapter-02-exercise 8fc1ab25ce4f15a6af36b0b058f944f8645821e3
 git rev-parse HEAD
 ```
 
@@ -75,4 +75,4 @@ This is the Chapter 2 starting point, not the complete Forge application. The ma
 
 ## Starter validation
 
-The original Chapter 2 starter was validated by [GitHub Actions run 52749617312](https://github.com/markrodseth-mmt/forge/actions/runs/52749617312). The versioned `chapter-02-v11.1` checkpoint preserves its application code, sample data and tests while correcting the setup instructions and CI workflow. Starter-validation refs expect the intentional label failure; ordinary exercise branches and pull requests expect both label checks to pass after the change.
+The original Chapter 2 starter was validated by [GitHub Actions run 52749617312](https://github.com/markrodseth-mmt/forge/actions/runs/52749617312). The versioned `chapter-02-v11.1` checkpoint points to commit `8fc1ab25ce4f15a6af36b0b058f944f8645821e3` and preserves its application code, sample data and tests while correcting the setup instructions and CI workflow. Starter-validation refs expect the intentional label failure; ordinary exercise branches and pull requests expect both label checks to pass after the change.
